@@ -11,6 +11,10 @@
     url: "{{ item }}"
     dest: "{{ tools_dir }}/Caido/{{ item | basename }}"
     mode: "0755"
+  register: download
+  retries: 3
+  delay: 10
+  until: download is not failed
   loop:
     - "https://caido.download/releases/v{{ caido_version }}/caido-desktop-v{{ caido_version }}-{{ base_os }}-x86_64.AppImage"
     - "https://caido.download/releases/v{{ caido_version }}/caido-cli-v{{ caido_version }}-{{ base_os }}-x86_64.tar.gz"

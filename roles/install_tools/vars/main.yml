@@ -184,6 +184,8 @@ golang_tools_repos:
   - github.com/trufflesecurity/trufflehog/v3/cmd/trufflehog
   # Open S3 bucket scanner. Version 3 is in Go, the one on PyPI stopped in 2021
   - github.com/sa7mon/s3scanner
+  # GitHub's own command line tool
+  - github.com/cli/cli/v2/cmd/gh
 
 #  install_nvm
 nvm_version: "0.42.0"

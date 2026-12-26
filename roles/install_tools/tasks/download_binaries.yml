@@ -25,12 +25,20 @@
       }}/linpeas.sh"
     dest: "{{ tools_dir }}/linpeas.sh"
     mode: "0755"
+  register: download
+  retries: 3
+  delay: 10
+  until: download is not failed
 
 - name: Download winPEAS
   ansible.builtin.get_url:
     url: "{{ item }}"
     dest: "{{ tools_dir }}/{{ item | basename }}"
     mode: "0755"
+  register: download
+  retries: 3
+  delay: 10
+  until: download is not failed
   loop:
     - "https://github.com/peass-ng/PEASS-ng/releases/download/{{ peas_version
       }}/winPEAS.bat"
@@ -51,12 +59,20 @@
       c/reverse/php_reverse_shell.php"
     dest: "{{ tools_dir }}/ivan_sineck_revshell.php"
     mode: "0755"
+  register: download
+  retries: 3
+  delay: 10
+  until: download is not failed
 
 - name: Download pspy
   ansible.builtin.get_url:
     url: "{{ item }}"
     dest: "{{ tools_dir }}/pspy/{{ item | basename }}"
     mode: "0755"
+  register: download
+  retries: 3
+  delay: 10
+  until: download is not failed
   loop:
     - "https://github.com/DominicBreuker/pspy/releases/download/v{{ pspy_version
       }}/pspy32"
@@ -72,6 +88,10 @@
     url: "{{ item }}"
     dest: "{{ tools_dir }}/WindowsReverseShells/{{ item | basename }}"
     mode: "0755"
+  register: download
+  retries: 3
+  delay: 10
+  until: download is not failed
   loop:
     - "https://raw.githubusercontent.com/Dhayalanb/windows-php-reverse-shell/ma\
       ster/Reverse%20Shell.php"
@@ -92,6 +112,10 @@
     url: "{{ item }}"
     dest: "{{ tools_dir }}/NodeJS_Shells/{{ item | basename }}"
     mode: "0755"
+  register: download
+  retries: 3
+  delay: 10
+  until: download is not failed
   loop:
     - "https://gitlab.com/0x4ndr3/blog/raw/master/JSgen/JSgen.py"
     - "https://raw.githubusercontent.com/ajinabraham/Node.Js-Security-Course/ma\
@@ -102,6 +126,10 @@
     url: "{{ item }}"
     dest: "/tmp/{{ item | basename }}"
     mode: "0755"
+  register: download
+  retries: 3
+  delay: 10
+  until: download is not failed
   loop:
     - "https://github.com/gentilkiwi/mimikatz/releases/download/{{
       mimikatz_version }}/mimikatz_trunk.zip"
@@ -126,6 +154,9 @@
     dest: "{{ tools_dir }}/chisel/{{ item.archive }}"
     mode: "0644"
     force: false
+  retries: 3
+  delay: 10
+  until: chisel_archives is not failed
   loop: "{{ chisel_platforms }}"
   register: chisel_archives
 
@@ -146,6 +177,10 @@
     dest: "{{ tools_dir }}/gowitness-{{ gowitness_version }}"
     mode: "0755"
     force: false
+  register: download
+  retries: 3
+  delay: 10
+  until: download is not failed
 
 - name: Point gowitness at that version
   ansible.builtin.file:
@@ -160,6 +195,10 @@
     dest: "{{ tools_dir }}/ligolo-ng/{{ item.url | basename }}"
     mode: "0644"
     force: false
+  register: download
+  retries: 3
+  delay: 10
+  until: download is not failed
   loop: "{{ ligolo_ng_files }}"
 
 - name: Extract ligolo-ng archives
@@ -181,6 +220,10 @@
     dest: "{{ tools_dir }}/Burpsuite/{{ item.filename }}"
     mode: "0755"
     force: false
+  register: download
+  retries: 3
+  delay: 10
+  until: download is not failed
   loop:
     - url: "https://repo1.maven.org/maven2/org/python/jython-standalone/{{
         jython_version }}/jython-standalone-{{ jython_version }}.jar"

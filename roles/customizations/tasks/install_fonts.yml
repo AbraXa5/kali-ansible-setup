@@ -15,6 +15,10 @@
     url: "{{ item.url }}"
     dest: "{{ font_temp_dir }}/{{ item.dest }}"
     mode: "0644"
+  register: download
+  retries: 3
+  delay: 10
+  until: download is not failed
   loop:
     - url: https://github.com/romkatv/powerlevel10k-media/raw/master/MesloLGS%20NF%20Regular.ttf
       dest: MesloLGS-NF-Regular.ttf
