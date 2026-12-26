@@ -33,7 +33,17 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        part: [download_binaries, windows_tools, install_bloodhound, install_caido, setup_wordlists, clone_github_tools, install_uv, install_golang, install_cargo, keys]
+        part:
+          - download_binaries
+          - windows_tools
+          - install_bloodhound
+          - install_caido
+          - setup_wordlists
+          - clone_github_tools
+          - install_uv,install_uv_tools
+          - install_golang
+          - install_cargo
+          - install_vscode,install_sublime
     steps:
       - *checkout
       - *prepare
@@ -44,6 +54,8 @@ jobs:
           uv run ansible-galaxy collection install --upgrade -r requirements.yml
       - name: Run the tasks
         env:
-          PART: ${{ matrix.part }}
+          PARTS: ${{ matrix.part }}
           ANSIBLE_CONFIG: ansible.cfg
-        run: uv run ansible-playbook .github/scripts/try.yml -i localhost, -c local -e "ansible_user=kali part=$PART"
+          ANSIBLE_ROLES_PATH: roles
+          FROM: ${{ contains(matrix.part, 'vscode') && 'customizations' || 'install_tools' }}
+        run: uv run ansible-playbook .github/scripts/try.yml -i localhost, -c local -e "ansible_user=kali from_role=$FROM parts=$PARTS"

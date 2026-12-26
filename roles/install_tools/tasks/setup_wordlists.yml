@@ -1,9 +1,10 @@
 # roles/install_tools/tasks/setup_wordlists.yml
 ---
-- name: Install seclists
+- name: Install wordlists and seclists
   become: true
   ansible.builtin.apt:
     name:
+      - wordlists # holds rockyou.txt.gz
       - seclists
     state: present
 

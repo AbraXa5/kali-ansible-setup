@@ -48,4 +48,3 @@
 #     dest: "/home/{{ ansible_user }}/Tools/"
 #     creates: "/home/{{ ansible_user }}/Tools/bloodhound-{{ bloodhound_arch }}"
 #   when: download_archive.changed
-

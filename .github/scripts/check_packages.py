@@ -38,6 +38,8 @@ for name in sorted(set(wanted) - ELSEWHERE):
     out = subprocess.run(["apt-cache", "policy", name], capture_output=True, text=True, check=True).stdout
     if "Candidate:" not in out or "Candidate: (none)" in out:
         missing.append(name)
+        near = subprocess.run(["apt-cache", "search", "--names-only", name.split("-")[0]], capture_output=True, text=True, check=True).stdout
+        print("  close names: " + ", ".join(line.split(" - ")[0] for line in near.splitlines()[:40]))
         print(f"MISSING {name}: {', '.join(sorted(wanted[name]))}")
 print(f"{len(wanted)} packages checked, {len(missing)} missing")
 sys.exit(1 if missing else 0)
