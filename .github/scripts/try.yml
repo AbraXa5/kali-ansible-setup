@@ -1,0 +1,32 @@
+---
+# Used by .github/workflows/try-on-kali.yml. Runs one part of the setup.
+- name: Try one part of the setup
+  hosts: all
+  gather_facts: true
+  become: true
+  become_user: "{{ 'root' if part in ['install_bloodhound', 'setup_wordlists', 'install_golang', 'keys'] else ansible_user }}"
+  tasks:
+    - name: Create the Tools directory
+      become_user: "{{ ansible_user }}"
+      ansible.builtin.file:
+        path: "/home/{{ ansible_user }}/Tools"
+        state: directory
+        mode: "0755"
+
+    - name: Load the versions and lists
+      ansible.builtin.include_vars: ../../roles/install_tools/vars/main.yml
+
+    - name: Run that part
+      when: part != 'keys'
+      ansible.builtin.include_tasks: "../../roles/install_tools/tasks/{{ part }}.yml"
+
+    - name: Install the Python tools too
+      when: part == 'install_uv'
+      ansible.builtin.include_tasks: ../../roles/install_tools/tasks/install_uv_tools.yml
+
+    - name: Install VS Code and Sublime Text from their own repositories
+      when: part == 'keys'
+      ansible.builtin.include_role:
+        name: ../../roles/customizations
+        tasks_from: "{{ item }}"
+      loop: [install_vscode, install_sublime]

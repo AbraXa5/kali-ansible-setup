@@ -2,8 +2,8 @@
     name            = "kali-ansible-setup"
     version         = "0.1.0"
     description     = "Ansible playbook for setting up a Kali VM idempotently for CTFs"
-    requires-python = ">=3.11"
-    dependencies    = ["ansible", "ansible-lint"]
+    requires-python = ">=3.13"
+    dependencies    = ["ansible>=15.1", "ansible-lint>=26.11"]
 
 [dependency-groups]
     dev = []

@@ -4,7 +4,7 @@
   become: true
   become_user: "{{ ansible_user }}"
   ansible.builtin.command: >
-    /home/{{ ansible_user }}/.local/bin/uv tool install --upgrade {{ item }}
+    /home/{{ ansible_user }}/.local/bin/uv tool install --upgrade --python {{ uv_python_version }} {{ item }}
   loop: "{{ uv_tools }}"
   changed_when: false
   environment:
@@ -14,7 +14,7 @@
   become: true
   become_user: "{{ ansible_user }}"
   ansible.builtin.command: >
-    /home/{{ ansible_user }}/.local/bin/uv tool install --upgrade {{ item.src }}
+    /home/{{ ansible_user }}/.local/bin/uv tool install --upgrade --python {{ uv_python_version }} {{ item.src }}
   loop: "{{ uv_git_tools }}"
   changed_when: false
   environment:

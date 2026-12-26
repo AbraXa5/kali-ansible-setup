@@ -1,14 +1,17 @@
 # roles/customizations/tasks/install_vscode.yml
 ---
 - name: Add Microsoft key
-  ansible.builtin.apt_key:
+  # apt_key needs the apt-key command, which Kali no longer has
+  ansible.builtin.get_url:
     url: https://packages.microsoft.com/keys/microsoft.asc
-    state: present
+    dest: /etc/apt/keyrings/microsoft.asc
+    mode: "0644"
 
 - name: Add Microsoft repository
   ansible.builtin.apt_repository:
-    repo: deb [arch=amd64] https://packages.microsoft.com/repos/vscode stable main
+    repo: "deb [arch=amd64 signed-by=/etc/apt/keyrings/microsoft.asc] https://packages.microsoft.com/repos/vscode stable main"
     state: present
+    filename: vscode
 
 - name: Install VS Code
   ansible.builtin.apt:

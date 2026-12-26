@@ -8,7 +8,7 @@
       - "htb_github*"
       - "ctfs_github*"
       - "digitalGarden_github*"
-  register: identiy_keys
+  register: identity_keys
 
 - name: Clone private repos
   ansible.builtin.git:
@@ -19,5 +19,5 @@
     accept_newhostkey: true
     depth: 1
   loop: "{{ private_repos }}"
-  when: identiy_keys.files | length > 0
+  when: identity_keys.files | length > 0
 # noqa: latest

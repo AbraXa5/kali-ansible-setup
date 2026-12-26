@@ -27,7 +27,7 @@ apt_packages:
   - golang-go
 pacman_packages:
   - bat
-  - exa
+  - eza
   - the_silver_searcher
   - xclip
   - nnn

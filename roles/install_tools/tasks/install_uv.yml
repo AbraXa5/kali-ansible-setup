@@ -32,19 +32,19 @@
       export PATH="$HOME/.local/bin:$PATH"
     create: false
 
-- name: Install Python 3.11 via uv
+- name: Install Python for the tools via uv
   become: true
   become_user: "{{ ansible_user }}"
-  ansible.builtin.command: "/home/{{ ansible_user }}/.local/bin/uv python install 3.11"
-  args:
-    creates: "/home/{{ ansible_user }}/.local/share/uv/python/cpython-3.11"
+  ansible.builtin.command: "/home/{{ ansible_user }}/.local/bin/uv python install {{ uv_python_version }}"
+  register: uv_python
+  changed_when: "'Installed' in uv_python.stderr"
   environment:
     HOME: "/home/{{ ansible_user }}"
 
-- name: Pin Python 3.11 as default
+- name: Pin that Python as the default
   become: true
   become_user: "{{ ansible_user }}"
-  ansible.builtin.command: "/home/{{ ansible_user }}/.local/bin/uv python pin 3.11"
+  ansible.builtin.command: "/home/{{ ansible_user }}/.local/bin/uv python pin {{ uv_python_version }}"
   args:
     chdir: "/home/{{ ansible_user }}"
   changed_when: false

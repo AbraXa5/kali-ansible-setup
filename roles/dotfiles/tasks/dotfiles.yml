@@ -4,7 +4,7 @@
     paths: "/home/{{ ansible_user }}/.ssh"
     patterns:
       - "dotfiles*"
-  register: identiy_keys
+  register: identity_keys
 
 - name: Clone the bare repository
   ansible.builtin.git:
@@ -13,7 +13,7 @@
     version: "{{ dotfiles_version }}"
     bare: true
   register: git_clone
-  when: identiy_keys.files | length > 0
+  when: identity_keys.files | length > 0
 
 - name: Attempt to checkout
   ansible.builtin.command:
@@ -61,7 +61,7 @@
         cmd: "git --git-dir={{ dotfiles_dest }} --work-tree={{ ansible_facts['user_dir'] }} checkout"
       ignore_errors: false
       register: checkout_retry
-      when: resolve_conflicts
+      when: resolve_conflicts is changed
       # noqa: no-changed-when
       # noqa: command-instead-of-module
 
