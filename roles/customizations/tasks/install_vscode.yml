@@ -13,12 +13,25 @@
   ansible.builtin.deb822_repository:
     name: vscode
     types: deb
-    uris: https://packages.microsoft.com/repos/vscode
+    uris: https://packages.microsoft.com/repos/code
     suites: stable
     components: main
     architectures: amd64
     signed_by: https://packages.microsoft.com/keys/microsoft.asc
     install_python_debian: true
+
+- name: Install debconf-utils, which the next step needs
+  ansible.builtin.apt:
+    name: debconf-utils
+    state: present
+
+# Otherwise the package writes its own source list, with a key that apt can't find
+- name: Tell the package to leave the repository above alone
+  ansible.builtin.debconf:
+    name: code
+    question: code/add-microsoft-repo
+    value: "false"
+    vtype: boolean
 
 - name: Install VS Code
   ansible.builtin.apt:
