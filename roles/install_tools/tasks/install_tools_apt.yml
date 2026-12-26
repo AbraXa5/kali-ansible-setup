@@ -93,5 +93,6 @@
       - libreoffice
       - getsploit
       - sploitscan
+      - trufflehog # can't be installed with go install
     state: latest
   # noqa: package-latest

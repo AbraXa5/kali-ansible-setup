@@ -46,6 +46,6 @@
   become_user: "{{ ansible_user }}"
   ansible.builtin.command: "go install {{ item }}@latest"
   args:
-    creates: "{{ go_path }}/bin/{{ item | basename }}"
+    creates: "{{ go_path }}/bin/{{ item | regex_replace('/v[0-9]+$', '') | basename }}"
 
   loop: "{{ golang_tools_repos }}"

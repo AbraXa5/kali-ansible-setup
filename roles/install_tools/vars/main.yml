@@ -180,8 +180,6 @@ golang_tools_repos:
   - github.com/projectdiscovery/cvemap/cmd/vulnx # cvemap is called vulnx since 1.0
   # Collect URLs from Wayback, Common Crawl, OTX, URLScan
   - github.com/lc/gau/v2/cmd/gau
-  # Secrets / credential scanner (git repos, filesystems)
-  - github.com/trufflesecurity/trufflehog/v3/cmd/trufflehog
   # Open S3 bucket scanner. Version 3 is in Go, the one on PyPI stopped in 2021
   - github.com/sa7mon/s3scanner
   # GitHub's own command line tool
