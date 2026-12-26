@@ -66,7 +66,6 @@ tool "droopescan"          "Drupal / SilverStripe plugin and version scanner"
 tool "nginxpwner"          "~/Tools/nginxpwner — Nginx path traversal & misconfiguration scanner"
 tool "php_filter_chain_gen" "~/Tools/php_filter_chain_generator — PHP filter RCE chain builder"
 tool "s3scanner"           "Enumerate open/misconfigured S3 buckets and their contents"
-tool "s3recon"             "Multi-provider cloud storage bucket reconnaissance"
 tool "Photon"              "~/Tools/Photon — crawler extracting URLs, emails, files, API keys"
 tool "NoSQLMap"            "~/Tools/NoSQLMap — NoSQL injection & MongoDB exploitation"
 

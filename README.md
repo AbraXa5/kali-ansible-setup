@@ -10,7 +10,9 @@
 
 Ansible is required on the controller host to run the playbook
 
-Tested with Ansible 2.17+ on Debian/Ubuntu/Kali controllers.
+Uses Ansible 15 (ansible-core 2.22), pinned in `uv.lock`, which needs Python 3.13 or newer. uv fetches that Python for you.
+
+Every push is linted on GitHub. To try the downloads and packages in a real Kali container, start **try-on-kali** from the Actions tab.
 
 Install [uv](https://docs.astral.sh/uv/) (handles Python version management and dependencies):
 
@@ -27,7 +29,7 @@ uv sync
 Or to install Ansible globally:
 
 ```sh
-uv tool install ansible --with ansible-lint
+uv tool install ansible --with-executables-from ansible-core,ansible-lint
 ```
 
 Install community collections

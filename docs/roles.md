@@ -51,7 +51,7 @@ Currently there are 5 roles
   - Install tools using apt
   - Clone tool repos from github
   - Download bianries and scripts to Tools dorectory
-  - Install python tools using pipx
+  - Install python tools using uv
   - Install golang and go tools
   - Install cargo
   - ~~Install nvm and latest stable node~~ _(disabled — interactive install script issue)_
