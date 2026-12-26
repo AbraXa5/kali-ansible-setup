@@ -4,8 +4,6 @@
 name: try-on-kali
 on: # yamllint disable-line rule:truthy
   workflow_dispatch:
-  push:
-    branches: ["update-everything"]
 permissions:
   contents: read
 jobs:
