@@ -21,8 +21,10 @@ jobs:
       - name: Install the versions in uv.lock
         run: uv sync --locked
 
-      - name: Install Ansible collection requirements
-        run: uv run ansible-galaxy collection install --upgrade -r requirements.yml
+      # The ansible package in uv.lock already carries these collections. Checking
+      # them offline means a Galaxy outage can't fail this job.
+      - name: Check that the bundled collections meet requirements.yml
+        run: uv run ansible-galaxy collection install --offline -r requirements.yml
 
       - name: Check the playbooks read correctly
         run: |

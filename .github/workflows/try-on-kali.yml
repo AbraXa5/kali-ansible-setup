@@ -50,7 +50,7 @@ jobs:
       - name: Install the versions in uv.lock
         run: |
           uv sync --locked
-          uv run ansible-galaxy collection install --upgrade -r requirements.yml
+          uv run ansible-galaxy collection install --offline -r requirements.yml
       - name: Run the tasks
         env:
           PARTS: ${{ matrix.part }}
