@@ -4,7 +4,7 @@
   ansible.builtin.file:
     path: "{{ default_keys_dir }}"
     state: directory
-    mode: "0644"
+    mode: "0700"
     owner: root
     group: root
   register: create_default_keys_dir

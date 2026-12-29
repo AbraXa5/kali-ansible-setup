@@ -17,44 +17,34 @@
     mode: "0755"
   register: create_collector_dir
 
-- name: Download bloodhound collectors
+- name: Download the SharpHound collector
   become: true
   become_user: "{{ ansible_user }}"
-  ansible.builtin.get_url:
-    url: "{{ item }}"
-    dest: "/home/{{ ansible_user }}/Tools/Bloodhound-Collectors/{{ item | basename
-      }}"
-    mode: "0755"
-  loop:
-    # BloodHoundAD/BloodHound (v4) is archived; SharpHound is now at SpecterOps/SharpHound
-    - https://github.com/SpecterOps/SharpHound/releases/latest/download/SharpHound.exe
-    - https://github.com/SpecterOps/SharpHound/releases/latest/download/SharpHound.ps1
-  # TODO: Find a better and idempotent way to do this, other than using stat
-  # noqa: no-handler
-  # when: create_collector_dir.changed
+  ansible.builtin.unarchive:
+    remote_src: true
+    src: "https://github.com/SpecterOps/SharpHound/releases/download/v{{ sharphound_version }}/SharpHound_v{{ sharphound_version }}_windows_x86.zip"
+    dest: "/home/{{ ansible_user }}/Tools/Bloodhound-Collectors/"
 
-  # NOTE: BloodHound CE (v5+) is Docker-based and has no binary .zip releases.
-  # The bloodhound_version var tracks CE releases (SpecterOps/BloodHound).
-  # For legacy standalone downloads see BloodHoundAD/BloodHound (<= v4.3.1).
-  # - name: Download bloodhound from releases
-  #   become: true
-  #   become_user: "{{ ansible_user }}"
-  #   ansible.builtin.get_url:
-  #     url: "https://github.com/SpecterOps/BloodHound/releases/download/v{{
-  #       bloodhound_version }}/BloodHound-{{ bloodhound_arch }}.zip"
-  #     dest: "/tmp/bloodhound-{{ bloodhound_arch }}.zip"
-  #     mode: "0755"
-  #   when: false
-  #   register: download_archive
+# NOTE: BloodHound CE (v5+) is Docker-based and has no binary .zip releases.
+# The bloodhound_version var tracks CE releases (SpecterOps/BloodHound).
+# For legacy standalone downloads see BloodHoundAD/BloodHound (<= v4.3.1).
+# - name: Download bloodhound from releases
+#   become: true
+#   become_user: "{{ ansible_user }}"
+#   ansible.builtin.get_url:
+#     url: "https://github.com/SpecterOps/BloodHound/releases/download/v{{
+#       bloodhound_version }}/BloodHound-{{ bloodhound_arch }}.zip"
+#     dest: "/tmp/bloodhound-{{ bloodhound_arch }}.zip"
+#     mode: "0755"
+#   when: false
+#   register: download_archive
 
-  # - name: Extract downloaded bloodhound archive
-  #   become: true
-  #   become_user: "{{ ansible_user }}"
-  #   ansible.builtin.unarchive:
-  #     remote_src: true
-  #     src: "/tmp/bloodhound-{{ bloodhound_arch }}.zip"
-  #     dest: "/home/{{ ansible_user }}/Tools/"
-  #     creates: "/home/{{ ansible_user }}/Tools/bloodhound-{{ bloodhound_arch }}"
-  #   when: download_archive.changed
-
-  # noqa: no-handler
+# - name: Extract downloaded bloodhound archive
+#   become: true
+#   become_user: "{{ ansible_user }}"
+#   ansible.builtin.unarchive:
+#     remote_src: true
+#     src: "/tmp/bloodhound-{{ bloodhound_arch }}.zip"
+#     dest: "/home/{{ ansible_user }}/Tools/"
+#     creates: "/home/{{ ansible_user }}/Tools/bloodhound-{{ bloodhound_arch }}"
+#   when: download_archive.changed

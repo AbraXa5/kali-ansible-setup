@@ -1,9 +1,10 @@
 # roles/install_tools/tasks/setup_wordlists.yml
 ---
-- name: Install seclists
+- name: Install wordlists and seclists
   become: true
   ansible.builtin.apt:
     name:
+      - wordlists # holds rockyou.txt.gz
       - seclists
     state: present
 
@@ -12,7 +13,7 @@
   ansible.builtin.file:
     path: "/usr/share/OneListForAll"
     state: directory
-    mode: "0777"
+    mode: "0755"
   register: create_onelistforall_directory
 
 - name: Download OneListForAll short and micro lists
@@ -20,7 +21,11 @@
   ansible.builtin.get_url:
     url: "{{ item }}"
     dest: "/usr/share/OneListForAll/{{ item | basename }}"
-    mode: "0777"
+    mode: "0644"
+  register: download
+  retries: 3
+  delay: 10
+  until: download is not failed
   loop:
     - https://raw.githubusercontent.com/six2dez/OneListForAll/main/onelistforallshort.txt
     - https://raw.githubusercontent.com/six2dez/OneListForAll/main/onelistforallmicro.txt
@@ -29,7 +34,7 @@
 
 - name: Extract rockyou.txt archives
   become: true
-  ansible.builtin.command: extract "{{ item }}"
+  ansible.builtin.command: gunzip --keep "{{ item }}"
   args:
     creates: "{{ item | splitext | first }}"
   loop:
@@ -40,7 +45,7 @@
   ansible.builtin.file:
     path: "/usr/share/big-list-of-naughty-strings"
     state: directory
-    mode: "0777"
+    mode: "0755"
   register: create_blns_directory
 
 - name: Download BLNS worslist
@@ -48,7 +53,11 @@
   ansible.builtin.get_url:
     url: "{{ item }}"
     dest: "/usr/share/big-list-of-naughty-strings/{{ item | basename }}"
-    mode: "0777"
+    mode: "0644"
+  register: download
+  retries: 3
+  delay: 10
+  until: download is not failed
   loop:
     - https://raw.githubusercontent.com/minimaxir/big-list-of-naughty-strings/master/blns.txt
     - https://raw.githubusercontent.com/minimaxir/big-list-of-naughty-strings/master/blns.json

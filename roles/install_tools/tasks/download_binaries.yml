@@ -25,12 +25,20 @@
       }}/linpeas.sh"
     dest: "{{ tools_dir }}/linpeas.sh"
     mode: "0755"
+  register: download
+  retries: 3
+  delay: 10
+  until: download is not failed
 
 - name: Download winPEAS
   ansible.builtin.get_url:
     url: "{{ item }}"
     dest: "{{ tools_dir }}/{{ item | basename }}"
     mode: "0755"
+  register: download
+  retries: 3
+  delay: 10
+  until: download is not failed
   loop:
     - "https://github.com/peass-ng/PEASS-ng/releases/download/{{ peas_version
       }}/winPEAS.bat"
@@ -51,12 +59,20 @@
       c/reverse/php_reverse_shell.php"
     dest: "{{ tools_dir }}/ivan_sineck_revshell.php"
     mode: "0755"
+  register: download
+  retries: 3
+  delay: 10
+  until: download is not failed
 
 - name: Download pspy
   ansible.builtin.get_url:
     url: "{{ item }}"
     dest: "{{ tools_dir }}/pspy/{{ item | basename }}"
     mode: "0755"
+  register: download
+  retries: 3
+  delay: 10
+  until: download is not failed
   loop:
     - "https://github.com/DominicBreuker/pspy/releases/download/v{{ pspy_version
       }}/pspy32"
@@ -72,6 +88,10 @@
     url: "{{ item }}"
     dest: "{{ tools_dir }}/WindowsReverseShells/{{ item | basename }}"
     mode: "0755"
+  register: download
+  retries: 3
+  delay: 10
+  until: download is not failed
   loop:
     - "https://raw.githubusercontent.com/Dhayalanb/windows-php-reverse-shell/ma\
       ster/Reverse%20Shell.php"
@@ -92,6 +112,10 @@
     url: "{{ item }}"
     dest: "{{ tools_dir }}/NodeJS_Shells/{{ item | basename }}"
     mode: "0755"
+  register: download
+  retries: 3
+  delay: 10
+  until: download is not failed
   loop:
     - "https://gitlab.com/0x4ndr3/blog/raw/master/JSgen/JSgen.py"
     - "https://raw.githubusercontent.com/ajinabraham/Node.Js-Security-Course/ma\
@@ -102,6 +126,10 @@
     url: "{{ item }}"
     dest: "/tmp/{{ item | basename }}"
     mode: "0755"
+  register: download
+  retries: 3
+  delay: 10
+  until: download is not failed
   loop:
     - "https://github.com/gentilkiwi/mimikatz/releases/download/{{
       mimikatz_version }}/mimikatz_trunk.zip"
@@ -120,58 +148,64 @@
     # - src: "/tmp/aquatone_linux_amd64_{{ aquatone_version }}.zip"
     #   dest: "{{ tools_dir }}/aquatone"
 
-- name: Check if chisel binary exists
-  ansible.builtin.stat:
-    path: "{{ tools_dir }}/chisel/{{ item.binary_name }}"
-  register: chisel_binary_status
-  with_items: "{{ chisel_platforms }}"
-
-- name: Debug chisel status
-  tags: debug, never
-  ansible.builtin.debug:
-    var: chisel_binary_status
-
-- name: Download chisel binary if not present
+- name: Download chisel archives
   ansible.builtin.get_url:
-    url: "{{ item.1.url }}"
-    dest: "/tmp/chisel_{{ chisel_version }}_{{ item.1.name }}.gz"
-    mode: "0755"
-  when: not chisel_binary_status.results[item.0].stat.exists
-  with_indexed_items: "{{ chisel_platforms }}"
+    url: "https://github.com/jpillora/chisel/releases/download/v{{ chisel_version }}/{{ item.archive }}"
+    dest: "{{ tools_dir }}/chisel/{{ item.archive }}"
+    mode: "0644"
+    force: false
+  retries: 3
+  delay: 10
+  until: chisel_archives is not failed
+  loop: "{{ chisel_platforms }}"
+  register: chisel_archives
 
+# Runs only when a new version came down, so changing chisel_version is enough
 - name: Extract chisel archives
   ansible.builtin.shell:
     chdir: "{{ tools_dir }}/chisel/"
-    cmd: "gunzip -d --no-name --stdout /tmp/chisel_{{ chisel_version }}_{{
-      item.1.name }}.gz > {{ item.1.binary_name }}"
-    creates: "{{ tools_dir }}/chisel/chisel_{{ chisel_version }}_{{
-      item.1.binary_name }}"
-  when: not chisel_binary_status.results[item.0].stat.exists
-  with_indexed_items: "{{ chisel_platforms }}"
-  # noqa: command-instead-of-shell
+    cmd: "{{ item.item.extract }} {{ item.item.archive }} > {{ item.item.binary_name }} && chmod 755 {{ item.item.binary_name }}"
+  loop: "{{ chisel_archives.results }}"
+  loop_control:
+    label: "{{ item.item.name }}"
+  when: item is changed
+  changed_when: true
 
 - name: Download gowitness binary
   ansible.builtin.get_url:
-    url: "https://github.com/sensepost/gowitness/releases/download/{{
-      gowitness_version }}/gowitness-{{ gowitness_version }}-linux-amd64"
-    dest: "{{ tools_dir }}/gowitness"
+    url: "https://github.com/sensepost/gowitness/releases/download/{{ gowitness_version }}/gowitness-{{ gowitness_version }}-linux-amd64"
+    dest: "{{ tools_dir }}/gowitness-{{ gowitness_version }}"
     mode: "0755"
     force: false
+  register: download
+  retries: 3
+  delay: 10
+  until: download is not failed
+
+- name: Point gowitness at that version
+  ansible.builtin.file:
+    src: "{{ tools_dir }}/gowitness-{{ gowitness_version }}"
+    dest: "{{ tools_dir }}/gowitness"
+    state: link
+    force: true
 
 - name: Download ligolo-ng archives
   ansible.builtin.get_url:
     url: "{{ item.url }}"
-    dest: "/tmp/{{ item.url | basename }}"
+    dest: "{{ tools_dir }}/ligolo-ng/{{ item.url | basename }}"
     mode: "0644"
     force: false
+  register: download
+  retries: 3
+  delay: 10
+  until: download is not failed
   loop: "{{ ligolo_ng_files }}"
 
 - name: Extract ligolo-ng archives
   ansible.builtin.unarchive:
     remote_src: true
-    src: "/tmp/{{ item.url | basename }}"
+    src: "{{ tools_dir }}/ligolo-ng/{{ item.url | basename }}"
     dest: "{{ tools_dir }}/ligolo-ng/"
-    creates: "{{ tools_dir }}/ligolo-ng/{{ item.creates }}"
   loop: "{{ ligolo_ng_files }}"
 
 - name: Create Burpsuite directory
@@ -186,6 +220,10 @@
     dest: "{{ tools_dir }}/Burpsuite/{{ item.filename }}"
     mode: "0755"
     force: false
+  register: download
+  retries: 3
+  delay: 10
+  until: download is not failed
   loop:
     - url: "https://repo1.maven.org/maven2/org/python/jython-standalone/{{
         jython_version }}/jython-standalone-{{ jython_version }}.jar"

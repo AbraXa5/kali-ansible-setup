@@ -7,4 +7,5 @@ skip_list:
 warn_list:
     - yaml[empty-lines]
 
-offline: false
+# The collections come with the locked ansible package, so don't fetch them from Galaxy
+offline: true

@@ -2,28 +2,34 @@
 name: ansible-lint
 on: # yamllint disable-line rule:truthy
   pull_request:
-    branches: [ "main", "stable" ]
+    branches: ["main", "stable"]
   push:
   workflow_dispatch:
+permissions:
+  contents: read
 jobs:
   build:
     name: Ansible Lint
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - name: Checkout Sources
-        uses: actions/checkout@v4
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
-      - name: Install ansible and ansible-lint with pip
+      - name: Set up uv
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+
+      - name: Install the versions in uv.lock
+        run: uv sync --locked
+
+      # The ansible package in uv.lock already carries these collections. Checking
+      # them offline means a Galaxy outage can't fail this job.
+      - name: Check that the bundled collections meet requirements.yml
+        run: uv run ansible-galaxy collection install --offline -r requirements.yml
+
+      - name: Check the playbooks read correctly
         run: |
-          sudo apt update
-          sudo apt install pip
-          pip install ansible ansible-lint
-
-      - name: Install Ansible Colletion requirements
-        run: ansible-galaxy install -r requirements.yml
-
-      - name: Debug - List installed collections
-        run: ansible-galaxy collection list
+          uv run ansible-playbook main.yml --syntax-check
+          uv run ansible-playbook setup_kali.yml --syntax-check
 
       - name: Run ansible-lint on the code base
-        run: ansible-lint -v -s --project-dir .
+        run: uv run ansible-lint -v -s --project-dir .

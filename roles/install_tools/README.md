@@ -1,6 +1,6 @@
 # install_tools
 
-Installs common tooling: apt packages, binary downloads, Go tools, pipx apps, Docker images, and supporting repos.
+Installs common tooling: apt packages, binary downloads, Go tools, Python apps with uv, Docker images, and supporting repos.
 
 ## Variables
 - Source of truth: vars/main.yml (versions, repo lists, packages). Prefer editing here.

@@ -48,7 +48,7 @@
       - terminator
       - bat
       # - exa # Removed from repos
-      - gh
+      # - gh # not in Kali any more, installed with the Go tools
       - htop
       - silversearcher-ag
       - xclip
@@ -70,7 +70,7 @@
   ansible.builtin.apt:
     name:
       - ffuf
-      - rubygems
+      - ruby-rubygems
       - evil-winrm
       - pngcheck
       - steghide
@@ -83,7 +83,7 @@
       - dex2jar
       - ghidra
       - chromium
-      - mono-complete
+      # - mono-complete # Debian and Kali dropped Mono
       - proxychains
       - rlwrap
       # - tesseract-ocr
@@ -93,5 +93,6 @@
       - libreoffice
       - getsploit
       - sploitscan
+      - trufflehog # can't be installed with go install
     state: latest
   # noqa: package-latest

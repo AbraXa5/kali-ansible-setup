@@ -1,14 +1,37 @@
 # roles/customizations/tasks/install_vscode.yml
 ---
-- name: Add Microsoft key
-  ansible.builtin.apt_key:
-    url: https://packages.microsoft.com/keys/microsoft.asc
+# apt_key and apt_repository no longer work on Kali or are on their way out
+- name: Remove the old style source list, so the repository isn't listed twice
+  ansible.builtin.file:
+    path: "/etc/apt/sources.list.d/{{ item }}"
+    state: absent
+  loop:
+    - packages_microsoft_com_repos_vscode.list
+    - vscode.list
+
+- name: Add Microsoft repository and its key
+  ansible.builtin.deb822_repository:
+    name: vscode
+    types: deb
+    uris: https://packages.microsoft.com/repos/code
+    suites: stable
+    components: main
+    architectures: amd64
+    signed_by: https://packages.microsoft.com/keys/microsoft.asc
+    install_python_debian: true
+
+- name: Install debconf-utils, which the next step needs
+  ansible.builtin.apt:
+    name: debconf-utils
     state: present
 
-- name: Add Microsoft repository
-  ansible.builtin.apt_repository:
-    repo: deb [arch=amd64] https://packages.microsoft.com/repos/vscode stable main
-    state: present
+# Otherwise the package writes its own source list, with a key that apt can't find
+- name: Tell the package to leave the repository above alone
+  ansible.builtin.debconf:
+    name: code
+    question: code/add-microsoft-repo
+    value: "false"
+    vtype: boolean
 
 - name: Install VS Code
   ansible.builtin.apt:

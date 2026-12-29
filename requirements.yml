@@ -1,5 +1,7 @@
 # ansible-galaxy collection install --upgrade -r requirements.yml
 ---
 collections:
-  - community.general
-  - community.docker
+  - name: community.general
+    version: ">=14.1.0,<15.0.0"
+  - name: community.docker
+    version: ">=5.4.1,<6.0.0"

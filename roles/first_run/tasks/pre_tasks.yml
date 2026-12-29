@@ -15,4 +15,4 @@
   ansible.builtin.lineinfile:
     path: /etc/apt/sources.list
     regexp: "^deb http://"
-    line: "deb https://mirrors.ocf.berkeley.edu/kali/ kali-rolling main contrib non-free"
+    line: "deb https://mirrors.ocf.berkeley.edu/kali/ kali-rolling main contrib non-free non-free-firmware"
